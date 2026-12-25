@@ -11,3 +11,6 @@ The complete Firefox extension source is in [extension/](extension/), with `mani
 The XPI contains runtime files at its archive root. The source ZIP contains the whole `extension/` directory, including its manifest, scripts, icons, and tests.
 
 Both packages are rebuilt from `extension/` by the GitHub Actions workflow whenever `main` changes.
+
+
+The checked-out `extension/` directory is the editable source; its root contains `manifest.json`.
