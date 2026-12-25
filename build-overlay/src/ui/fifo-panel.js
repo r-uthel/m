@@ -42,7 +42,9 @@
         border: 0;
         border-radius: 0;
         box-shadow: none;
-        z-index: 40;
+        z-index: 2147483000;
+        isolation: isolate;
+        contain: layout style;
         font-family: inherit;
         font-size: 13px;
         line-height: 1.35;
@@ -98,6 +100,8 @@
       #${PANEL_ID} .bun-fifo-list {
         overflow-y: auto;
         overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
         flex: 1;
         min-height: 0;
         max-height: calc(100vh - 136px);
@@ -298,7 +302,8 @@
       if (!_collapsed) _render();
     });
 
-    document.body.appendChild(_panel);
+    // Keep the fixed panel outside Roblox's transformed/scrolling app roots.
+    (document.documentElement || document.body).appendChild(_panel);
     _listEl = _panel.querySelector("#bun-fifo-list");
     _countEl = _panel.querySelector("#bun-fifo-count");
 

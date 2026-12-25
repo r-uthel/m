@@ -27,7 +27,7 @@
   // DOM-only matching in this isolated world cannot see those Fiber props.
   let catalogCardMarkerRequest = null, catalogCardMarkerRequestIdsKey = "", catalogCardMarkerResult = null, catalogCardMarkerLastAt = 0, catalogCardMarkerIdsKey = "";
   let avatarFingerprint = "", scanTimer = null, missingCanvasTimer = null, syncTimer = null;
-  let currentRoute = location.pathname, warnedCanvasForRoute = false, busy = false;
+  let currentRoute = location.pathname, warnedCanvasForRoute = false, busy = false, pendingAvatarRefresh = false;
   let clipboardAdjustment = null, presets = [], bridgeReady = false, previewRequestCounter = 0, previewRevision = 0, previewFrame = null, previewDiagnosticKey = "";
   let dragSnapshots = new Map(), pendingSwitchId = null;
   let initialLoadStarted = false, metadataReady = false, presetsLoaded = false, autoSyncStarted = false, lastSyncStartedAt = 0, lastThumbnailRetryAt = 0, refreshNoticeNeedsCheck = false, avatarRefreshPromise = null;
@@ -1517,7 +1517,9 @@
       setStatus("No supported accessories found.", "warning"); return { ok: true, noAccessories: true };
     }
     selectedId = assets.some(asset => asset.id === previousId) ? previousId : assets[0].id;
-    if (firstAvatarLoad || changedAvatar) populateAccessoryGrid();
+    // Always reconcile the grid after an authoritative avatar refresh. The ID fingerprint can remain
+    // unchanged while ordering, metadata, or thumbnail state has changed.
+    populateAccessoryGrid();
     ensureDraft(getAsset());
     loading.classList.add("hidden"); editor.classList.remove("hidden");
     metadataReady = true;
@@ -1599,7 +1601,10 @@
       // intentionally informational and keeps the FIFO bridge observable.
     }
     if (data.type === "EVICTED" && shadow) discardEvicted(data.ids);
-    if (data.type === "CHANGED" && shadow && !busy) void refreshAvatar();
+    if (data.type === "CHANGED" && shadow) {
+      if (busy) pendingAvatarRefresh = true;
+      else void refreshAvatar({ force: true });
+    }
     if (data.type === "LOG") log("warning", data.message);
   });
 
@@ -1614,6 +1619,9 @@
       result = await saveThroughQueue({ type: "APPLY_ADJUSTMENT", assetId: asset.id, adjustment: draft.value, dirtyFields: changed });
     } catch (error) { result = { ok: false, error: String(error) }; }
     busy = false; setControlsBusy(false);
+    const shouldRefreshAfterSave = pendingAvatarRefresh;
+    pendingAvatarRefresh = false;
+    if (shouldRefreshAfterSave) void refreshAvatar({ force: true });
     if (!result?.ok) {
       setStatus(result?.error || "Save failed. See the diagnostic report.", "error");
       await reportFailure("An accessory adjustment could not be saved and verified.", { assetId: asset.id, fields: changed, error: result?.error || null, detail: result?.detail || null });

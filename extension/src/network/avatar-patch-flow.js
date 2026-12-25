@@ -705,6 +705,24 @@
     return nativeOpen.apply(this, arguments);
   }
 
+  async function _sendNativeXhrAndReconcile(xhr, originalArgs, submission, requestId, reason) {
+    S.warn("[avatar-flow] PATCH #" + requestId + " is bypassing FIFO and being sent unchanged to Roblox: " + reason);
+    S.fifoNetworkStatus = "native-bypass";
+    S.fifoNetworkLastError = String(reason || "Request could not be safely inspected");
+    AS.rollback("PATCH sent natively after FIFO inspection failure", submission.actionVersion, requestId);
+    await new Promise(resolve => {
+      let settled = false;
+      let timer = null;
+      const finish = () => { if (settled) return; settled = true; if (timer != null) clearTimeout(timer); resolve(); };
+      xhr.addEventListener("loadend", finish, { once: true });
+      xhr.addEventListener("abort", finish, { once: true });
+      timer = setTimeout(() => { try { xhr.abort(); } catch {} finish(); }, WATCHDOG_MS);
+      try { nativeSend.apply(xhr, originalArgs); }
+      catch (error) { S.warn("[avatar-flow] Native fallback dispatch failed:", error?.message || error); finish(); }
+    });
+    await refreshServerState(submission.actionVersion, requestId);
+  }
+
   function wrappedSend(body) {
     const xhr = this;
     const request = xhr.__bunAvatarRequest;
@@ -755,24 +773,14 @@
         const bodyText = await readBodyText(body);
         json = JSON.parse(bodyText);
       } catch (error) {
-        S.fifoNetworkStatus = "blocked";
-        S.fifoNetworkLastError = error?.message || String(error);
-        S.warn("[avatar-flow] PATCH #" + requestId + " blocked: " + S.fifoNetworkLastError);
-        AS.rollback("PATCH body could not be inspected", submission.actionVersion, requestId);
-        await refreshServerState(submission.actionVersion, requestId);
-        try { xhr.abort(); } catch {}
+        await _sendNativeXhrAndReconcile(xhr, originalArgs, submission, requestId, error?.message || error);
         return;
       }
 
       let normalized;
       try { normalized = await _normalizePatchJson(json, submission, requestId); }
       catch (error) {
-        S.fifoNetworkStatus = "blocked";
-        S.fifoNetworkLastError = error?.message || String(error);
-        S.warn("[avatar-flow] PATCH #" + requestId + " blocked: " + S.fifoNetworkLastError);
-        AS.rollback("PATCH blocked before dispatch", submission.actionVersion, requestId);
-        await refreshServerState(submission.actionVersion, requestId);
-        try { xhr.abort(); } catch {}
+        await _sendNativeXhrAndReconcile(xhr, originalArgs, submission, requestId, error?.message || error);
         return;
       }
 
@@ -943,23 +951,27 @@
         const bodyText = await readBodyText(init?.body, init?.body == null ? input : null);
         json = JSON.parse(bodyText);
       } catch (error) {
-        S.fifoNetworkStatus = "blocked";
+        S.fifoNetworkStatus = "native-bypass";
         S.fifoNetworkLastError = error?.message || String(error);
-        S.warn("[avatar-flow] fetch PATCH #" + requestId + " blocked: " + S.fifoNetworkLastError);
-        AS.rollback("fetch PATCH body could not be inspected", submission.actionVersion, requestId);
-        await refreshServerState(submission.actionVersion, requestId);
-        throw new Error("Avatar update blocked because its body could not be inspected safely: " + S.fifoNetworkLastError);
+        S.warn("[avatar-flow] fetch PATCH #" + requestId + " is being sent unchanged to Roblox after inspection failure: " + S.fifoNetworkLastError);
+        AS.rollback("fetch PATCH sent natively after inspection failure", submission.actionVersion, requestId);
+        let response;
+        try { response = await nativeFetch.apply(this, arguments); }
+        finally { await refreshServerState(submission.actionVersion, requestId); }
+        return response;
       }
 
       let normalized;
       try { normalized = await _normalizePatchJson(json, submission, requestId); }
       catch (error) {
-        S.fifoNetworkStatus = "blocked";
+        S.fifoNetworkStatus = "native-bypass";
         S.fifoNetworkLastError = error?.message || String(error);
-        S.warn("[avatar-flow] fetch PATCH #" + requestId + " blocked: " + S.fifoNetworkLastError);
-        AS.rollback("fetch PATCH blocked before dispatch", submission.actionVersion, requestId);
-        await refreshServerState(submission.actionVersion, requestId);
-        throw error;
+        S.warn("[avatar-flow] fetch PATCH #" + requestId + " is being sent unchanged to Roblox after normalization failure: " + S.fifoNetworkLastError);
+        AS.rollback("fetch PATCH sent natively after normalization failure", submission.actionVersion, requestId);
+        let response;
+        try { response = await nativeFetch.apply(this, arguments); }
+        finally { await refreshServerState(submission.actionVersion, requestId); }
+        return response;
       }
 
       const nextInit = { ...(init || {}), method: "PATCH" };

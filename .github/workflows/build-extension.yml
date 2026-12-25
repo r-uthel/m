@@ -54,13 +54,18 @@ jobs:
           cp build-overlay/src/ui/fifo-panel.js extension/src/ui/fifo-panel.js
           cp build-overlay/tests/test_fifo_ui.js extension/tests/test_fifo_ui.js
 
-      - name: Validate extension source and FIFO UI
+      - name: Validate complete extension and regression suite
         shell: bash
         run: |
           set -euo pipefail
-          node --check extension/src/ui/fifo-panel.js
-          node --check extension/tests/test_fifo_ui.js
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find extension -type f \\( -name '*.js' -o -name '*.cjs' \\) -print0)
+          for test_file in extension/tests/*.cjs; do
+            echo "Running $test_file"
+            node "$test_file"
+          done
+          node extension/tests/test_fifo.js
           node extension/tests/test_fifo_ui.js
+          node extension/tests/runtime-recovery.cjs
           node -e "const m=require('./extension/manifest.json'); if (!m || !Number.isInteger(m.manifest_version)) process.exit(1); console.log('Manifest valid:', m.name || '(unnamed)', 'version', m.version || '(unspecified)')"
 
       - name: Build installable XPI and source folder ZIP
