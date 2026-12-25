@@ -63,30 +63,43 @@ jobs:
           node extension/tests/test_fifo_ui.js
           node -e "const m=require('./extension/manifest.json'); if (!m || !Number.isInteger(m.manifest_version)) process.exit(1); console.log('Manifest valid:', m.name || '(unnamed)', 'version', m.version || '(unspecified)')"
 
-      - name: Build installable XPI
+      - name: Build installable XPI and source folder ZIP
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
-          rm -f dist/malliebun-accessories.xpi
+          rm -f dist/malliebun-accessories.xpi dist/malliebun-accessories-source.zip
           (
             cd extension
             zip -qr "$GITHUB_WORKSPACE/dist/malliebun-accessories.xpi" . -x 'tests/*' 'tests/**'
           )
+          zip -qr dist/malliebun-accessories-source.zip extension
           unzip -t dist/malliebun-accessories.xpi
           unzip -l dist/malliebun-accessories.xpi | grep -q 'manifest.json'
+          unzip -t dist/malliebun-accessories-source.zip
+          unzip -l dist/malliebun-accessories-source.zip | grep -q 'extension/manifest.json'
 
-      - name: Keep expanded source and XPI in the repository
+      - name: Keep expanded source and packages in the repository
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add extension dist/malliebun-accessories.xpi
+          git add extension dist/malliebun-accessories.xpi dist/malliebun-accessories-source.zip
           if git diff --cached --quiet; then
-            echo "Source and XPI are already up to date."
+            echo "Source and download packages are already up to date."
             exit 0
           fi
-          git commit -m "Build extension source and keep installable XPI"
+          git commit -m "Build extension source and download packages"
           git push
+
+      - name: Upload both packages for direct download
+        uses: actions/upload-artifact@v4
+        with:
+          name: malliebun-accessories-downloads
+          path: |
+            dist/malliebun-accessories.xpi
+            dist/malliebun-accessories-source.zip
+          if-no-files-found: error
+          retention-days: 90
