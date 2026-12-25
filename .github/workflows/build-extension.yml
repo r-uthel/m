@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          while IFS= read -r -d '' file; do node --check "$file"; done < <(find extension -type f \\( -name '*.js' -o -name '*.cjs' \\) -print0)
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find extension -type f \( -name '*.js' -o -name '*.cjs' \) -print0)
           for test_file in extension/tests/*.cjs; do
             echo "Running $test_file"
             node "$test_file"
