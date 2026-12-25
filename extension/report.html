@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>malliebun's-accessories — Diagnostic Report</title>
+  <style>
+    :root { color-scheme:dark; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#211d1b; color:#eee6df; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:32px 20px 60px; }
+    main { max-width:1000px; margin:0 auto; }
+    h1 { margin:0 0 7px; font-size:25px; letter-spacing:-.3px; }
+    .subtitle { margin:0 0 24px; color:#bbaaa1; font-size:13px; }
+    .summary { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 10px; }
+    .permission-summary { margin:0 0 18px; color:#c9b9af; font-size:12px; }
+    .metric { min-width:120px; padding:11px 14px; border:1px solid #4b3e39; border-radius:9px; background:#2b2522; }
+    .metric strong { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+    .metric span { color:#bbaaa1; font-size:11px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+    button { border:1px solid #65504a; border-radius:7px; padding:8px 12px; background:#403430; color:#f1e8e1; font-weight:600; cursor:pointer; }
+    button:hover { background:#59443f; }
+    button.danger { border-color:#855753; color:#ffc1b8; }
+    .table-wrap { overflow-x:auto; border:1px solid #4b3e39; border-radius:10px; background:#292321; }
+    .copy-status { align-self:center; color:#c8d6bd; font-size:11px; min-height:16px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th,td { padding:11px 12px; text-align:left; vertical-align:top; border-bottom:1px solid #443935; }
+    th { position:sticky; top:0; background:#38302d; color:#d9b6aa; font-size:10px; text-transform:uppercase; letter-spacing:.6px; }
+    tr:last-child td { border-bottom:0; }
+    .level { display:inline-block; min-width:58px; padding:3px 6px; border-radius:5px; text-align:center; text-transform:uppercase; font-size:9px; font-weight:800; letter-spacing:.3px; background:#48403b; color:#ddd0c8; }
+    .level.error { background:#573632; color:#ffc1b8; }
+    .level.warning { background:#594b34; color:#f0d09a; }
+    .level.success { background:#354538; color:#cce2c7; }
+    .detail { max-width:520px; white-space:pre-wrap; overflow-wrap:anywhere; color:#c7b9b1; font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .empty { padding:28px; text-align:center; color:#bbaaa1; }
+    .foot { margin-top:14px; color:#998b84; font-size:11px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>malliebun's-accessories — Diagnostic Report</h1>
+    <p class="subtitle">Extension events, live-preview matching, Roblox API responses, and save verification. Authentication cookies and CSRF tokens are never recorded.</p>
+    <div class="summary">
+      <div class="metric"><strong id="total">0</strong><span>Total events</span></div>
+      <div class="metric"><strong id="errors">0</strong><span>Errors</span></div>
+      <div class="metric"><strong id="successes">0</strong><span>Successful checks</span></div>
+    </div>
+    <p id="permission-summary" class="permission-summary" role="status">Checking thumbnail permissions…</p>
+    <div class="toolbar">
+      <button id="refresh" type="button">Refresh report</button>
+      <button id="copy" type="button">Copy report</button>
+      <button id="export" type="button">Export JSON</button>
+      <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+      <button id="clear" class="danger" type="button">Clear report</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Level</th><th>Source</th><th>Event</th><th>Details</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="empty">Loading diagnostics…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="foot">The report is stored locally in this Firefox profile and is not sent to a third party. A live-preview matching warning means Roblox changed its private Three.js scene structure or the selected accessory could not be mapped safely.</p>
+  </main>
+  <script src="report.js"></script>
+</body>
+</html>
