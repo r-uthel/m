@@ -1511,6 +1511,9 @@
     // prompting during Roblox's native outfit switch.
     assets = nextAssets; assetMap = nextMap; avatarFingerprint = nextFingerprint;
     if (assets.length === 0) {
+      // Clear stale adjustment tiles when switching to an outfit with no supported accessories.
+      selectedId = null;
+      populateAccessoryGrid();
       loading.classList.remove("hidden"); editor.classList.add("hidden");
       loading.textContent = "No adjustable accessories";
       metadataReady = true;
