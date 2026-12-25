@@ -365,10 +365,10 @@ async function patch(outgoingIds, response, settleMs, mutateDuringFlight) {
   unknownXhr.open('PATCH', S.AVATAR_URL);
   unknownXhr.send(JSON.stringify({ updateTypes:["UpdateAssets"], avatarDefinition:{ updateAvatarModel:{ assets: bareDelta([7799]) } } }));
   await sleep(340);
-  check('unclassifiable new item is NOT sent to Roblox', global.__sentBodies.length === sendsBeforeUnknown,
+  check('unclassifiable new item is passed to Roblox unchanged instead of trapping the editor', global.__sentBodies.length === sendsBeforeUnknown + 1,
         'sent delta=' + (global.__sentBodies.length - sendsBeforeUnknown));
-  check('current string UpdateAssets mask reaches the asset-type safety check',
-        S.fifoNetworkStatus === 'blocked' || S.fifoNetworkStatus === 'reconciled', 'status=' + S.fifoNetworkStatus);
+  check('current string UpdateAssets mask reaches asset-type validation and native fallback',
+        S.fifoNetworkStatus === 'native-bypass', 'status=' + S.fifoNetworkStatus);
   check('unresolvable asset triggers a re-sync GET', global.__getCount > getBeforeUnknown,
         'gets=' + (global.__getCount - getBeforeUnknown));
 
@@ -798,11 +798,12 @@ async function patch(outgoingIds, response, settleMs, mutateDuringFlight) {
       updateTypes: [0],
       avatarDefinition: { updateAvatarModel: { assets: bareDelta([1, 2]) } },
     }));
-    await waitFor(() => S.fifoNetworkStatus === 'blocked' && /string field-mask names/.test(S.fifoNetworkLastError || ''));
+    await waitFor(() => S.fifoNetworkStatus === 'native-bypass' && /string field-mask names/.test(S.fifoNetworkLastError || ''));
     await sleep(20);
-    check('numeric masks are rejected without dispatching an invalid request',
-      global.__sentBodies.length === sentBefore && /string field-mask names/.test(S.fifoNetworkLastError || ''),
-      'sentDelta=' + (global.__sentBodies.length - sentBefore) + ', error=' + S.fifoNetworkLastError);
+    const nativeBody = global.__sentBodies.slice(sentBefore).find(entry => entry.method === 'PATCH')?.body || '';
+    check('unrecognized numeric masks pass through unchanged instead of trapping the editor',
+      global.__sentBodies.length === sentBefore + 1 && JSON.parse(nativeBody || '{}').updateTypes?.[0] === 0,
+      'sentDelta=' + (global.__sentBodies.length - sentBefore) + ', body=' + nativeBody);
   }
   {
     reset([typed(1, HAT, 'Missing mask baseline')]);
@@ -812,11 +813,12 @@ async function patch(outgoingIds, response, settleMs, mutateDuringFlight) {
     xhr.send(JSON.stringify({
       avatarDefinition: { updateAvatarModel: { assets: bareDelta([1, 2]) } },
     }));
-    await waitFor(() => S.fifoNetworkStatus === 'blocked' && /missing the required UpdateAssets/.test(S.fifoNetworkLastError || ''));
+    await waitFor(() => S.fifoNetworkStatus === 'native-bypass' && /missing the required UpdateAssets/.test(S.fifoNetworkLastError || ''));
     await sleep(20);
-    check('asset writes require the UpdateAssets field mask',
-      global.__sentBodies.length === sentBefore && /missing the required UpdateAssets/.test(S.fifoNetworkLastError || ''),
-      'sentDelta=' + (global.__sentBodies.length - sentBefore) + ', error=' + S.fifoNetworkLastError);
+    const nativeBody = global.__sentBodies.slice(sentBefore).find(entry => entry.method === 'PATCH')?.body || '';
+    check('asset writes missing the known field mask pass through unchanged',
+      global.__sentBodies.length === sentBefore + 1 && !Object.prototype.hasOwnProperty.call(JSON.parse(nativeBody || '{}'), 'updateTypes'),
+      'sentDelta=' + (global.__sentBodies.length - sentBefore) + ', body=' + nativeBody);
   }
 
   // Saved-outfit pass-through behavior is covered by the isolated deterministic
@@ -833,10 +835,10 @@ async function patch(outgoingIds, response, settleMs, mutateDuringFlight) {
       updateTypes: ["UpdateAssets"],
       avatarDefinition: { updateAvatarModel: { assets: bareDelta([2]) } },
     }));
-    await waitFor(() => S.fifoNetworkStatus === 'blocked' && /no reliable typed V4 server baseline/.test(S.fifoNetworkLastError || ''));
+    await waitFor(() => S.fifoNetworkStatus === 'native-bypass' && /no reliable typed V4 server baseline/.test(S.fifoNetworkLastError || ''));
     await sleep(320);
-    check('uninitialized avatar baseline blocks a destructive partial update',
-      global.__sentBodies.length === sentBefore && /no reliable typed V4 server baseline/.test(S.fifoNetworkLastError || ''),
+    check('uninitialized avatar baseline preserves the original Roblox request',
+      global.__sentBodies.length === sentBefore + 1 && /no reliable typed V4 server baseline/.test(S.fifoNetworkLastError || ''),
       'sentDelta=' + (global.__sentBodies.length - sentBefore) + ', error=' + S.fifoNetworkLastError);
     check('blocked baseline request triggers an authoritative refresh',
       AS.hasReliableServerState(), 'reliable=' + AS.hasReliableServerState());
