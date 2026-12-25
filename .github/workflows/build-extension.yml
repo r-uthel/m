@@ -1,0 +1,92 @@
+name: Build and keep Firefox XPI
+
+on:
+  push:
+    branches:
+      - main
+      - fifo-native-ui
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firefox-xpi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare complete extension source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f extension/manifest.json ]]; then
+            test -f malliebuns-accessories-source.zip
+            mkdir -p "$RUNNER_TEMP/unpacked"
+            unzip -q malliebuns-accessories-source.zip -d "$RUNNER_TEMP/unpacked"
+            manifest="$(find "$RUNNER_TEMP/unpacked" -type f -name manifest.json -print -quit)"
+            if [[ -z "$manifest" ]]; then
+              echo "::error::The source archive does not contain manifest.json"
+              exit 1
+            fi
+            source_root="$(dirname "$manifest")"
+            mkdir -p extension
+            cp -a "$source_root"/. extension/
+          fi
+
+          test -f extension/manifest.json
+          mkdir -p extension/src/ui extension/tests
+          cp build-overlay/src/ui/fifo-panel.js extension/src/ui/fifo-panel.js
+          cp build-overlay/tests/test_fifo_ui.js extension/tests/test_fifo_ui.js
+
+      - name: Validate extension source and FIFO UI
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check extension/src/ui/fifo-panel.js
+          node --check extension/tests/test_fifo_ui.js
+          node extension/tests/test_fifo_ui.js
+          node -e "const m=require('./extension/manifest.json'); if (!m || !Number.isInteger(m.manifest_version)) process.exit(1); console.log('Manifest valid:', m.name || '(unnamed)', 'version', m.version || '(unspecified)')"
+
+      - name: Build installable XPI
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          rm -f dist/malliebun-accessories.xpi
+          (
+            cd extension
+            zip -qr "$GITHUB_WORKSPACE/dist/malliebun-accessories.xpi" . -x 'tests/*' 'tests/**'
+          )
+          unzip -t dist/malliebun-accessories.xpi
+          unzip -l dist/malliebun-accessories.xpi | grep -q 'manifest.json'
+
+      - name: Keep expanded source and XPI in the repository
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extension dist/malliebun-accessories.xpi
+          if git diff --cached --quiet; then
+            echo "Source and XPI are already up to date."
+            exit 0
+          fi
+          git commit -m "Build extension source and keep installable XPI"
+          git push
