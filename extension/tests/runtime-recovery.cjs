@@ -18,6 +18,6 @@ const checks = [
   ["FIFO scrolling contains overscroll and isolates stacking", /overscroll-behavior: contain;/.test(fifo) && /isolation: isolate;/.test(fifo)]
 ];
 let failed = 0;
-for (const [name, ok] of checks) { console.log(\`\${ok ? "PASS" : "FAIL"} \${name}\`); if (!ok) failed++; }
-console.log(\`\${checks.length - failed}/\${checks.length} runtime recovery checks passed\`);
+for (const [name, ok] of checks) { console.log((ok ? "PASS " : "FAIL ") + name); if (!ok) failed++; }
+console.log((checks.length - failed) + "/" + checks.length + " runtime recovery checks passed");
 process.exitCode = failed ? 1 : 0;
