@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>malliebun's-accessories</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --page: #292322;
+      --surface: #39302e;
+      --surface-2: #433735;
+      --surface-3: #4b3d3a;
+      --line: #5a4945;
+      --text: #e9ded5;
+      --muted: #b9a9a0;
+      --soft: #95847d;
+      --accent: #b87576;
+      --accent-hover: #ca8988;
+      --accent-wash: rgba(184,117,118,.16);
+      --good: #a9c2a2;
+      --warn: #e2c08d;
+      --bad: #db9995;
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 378px;
+      min-width: 340px;
+      margin: 0;
+      padding: 14px;
+      color: var(--text);
+      background: var(--page);
+      font-size: 12px;
+    }
+    button { font: inherit; }
+    .app { display: grid; gap: 11px; }
+    .header { display: flex; align-items: center; gap: 10px; padding: 2px 2px 4px; }
+    .logo { width: 42px; height: 42px; object-fit: contain; flex: 0 0 auto; }
+    .brand { min-width: 0; flex: 1; }
+    .brand-kicker { margin: 0 0 3px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .brand-name { margin: 0; font-size: 15px; line-height: 1.15; font-weight: 720; letter-spacing: -.035em; }
+    .version { align-self: flex-start; padding: 4px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 9px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+    .avatar-card { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(135deg, #403432, #352d2b); }
+    .avatar-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--accent-wash); color: #e4aaa5; }
+    .avatar-title { margin: 0 0 3px; font-size: 11px; font-weight: 700; }
+    .avatar-subtitle { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .state { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 999px; background: rgba(226,192,141,.12); color: var(--warn); font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .state.good { background: rgba(169,194,162,.12); color: var(--good); }
+    .state.bad { background: rgba(219,153,149,.12); color: var(--bad); }
+    .state-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .section { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .section-title { margin: 0; font-size: 12px; line-height: 1.2; font-weight: 720; }
+    .section-note { margin: 0 0 10px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .permission-grid { display: grid; gap: 0; margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid rgba(233,222,213,.08); }
+    .permission-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 33px; border-bottom: 1px solid rgba(233,222,213,.07); }
+    .permission-label { display: flex; align-items: center; gap: 7px; color: #ddd0c7; font-size: 10px; }
+    .permission-mark { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 5px; background: var(--surface-3); color: var(--muted); font-size: 10px; }
+    .permission-value { color: var(--soft); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .035em; }
+    .permission-value.good { color: var(--good); }
+    .permission-value.bad { color: var(--warn); }
+
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 11px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; font-size: 10px; font-weight: 720; transition: background .12s ease, border-color .12s ease, transform .12s ease; }
+    .button:active { transform: translateY(1px); }
+    .button:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+    .button:disabled { opacity: .58; cursor: wait; }
+    .button-primary { width: 100%; color: #fff5ef; background: var(--accent); }
+    .button-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .button-secondary { color: var(--text); background: var(--surface-2); border-color: var(--line); }
+    .button-secondary:hover:not(:disabled) { background: var(--surface-3); }
+    #retry-thumbnails { width: 100%; }
+    .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .button-link { width: 100%; min-height: 32px; padding: 0 8px; color: var(--muted); background: var(--surface-2); border-color: var(--line); }
+    .button-link:hover:not(:disabled) { color: var(--text); background: var(--surface-3); }
+    .button-icon { width: 14px; height: 14px; flex: 0 0 auto; }
+    #thumbnail-status { margin: 8px 1px 0; color: var(--muted); font-size: 9px; line-height: 1.4; white-space: pre-line; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <img class="logo" src="icons/icon-48.png" alt="">
+      <div class="brand">
+        <p class="brand-kicker">Roblox Avatar Editor</p>
+        <h1 class="brand-name">malliebun's-accessories</h1>
+      </div>
+      <span class="version" id="version">4.5.0</span>
+    </header>
+
+    <section class="avatar-card" aria-live="polite">
+      <div class="avatar-icon" aria-hidden="true">
+        <svg class="button-icon" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 17 6v8l-7 3.5L3 14V6l7-3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="m3.5 6.2 6.5 3.3 6.5-3.3M10 9.5v7.7" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <p class="avatar-title" id="connection-title">Checking active tab…</p>
+        <p class="avatar-subtitle" id="connection-description">Checking for the Roblox Avatar Editor.</p>
+      </div>
+      <span class="state" id="connection-state"><span class="state-dot"></span>Checking</span>
+    </section>
+
+    <button class="button button-primary" id="open-avatar" type="button">
+      <svg class="button-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Open Avatar Editor
+    </button>
+
+    <section class="section" aria-labelledby="thumbnail-heading">
+      <div class="section-heading">
+        <h2 class="section-title" id="thumbnail-heading">Thumbnail fallback</h2>
+        <span class="state" id="thumbnail-state"><span class="state-dot"></span>Checking</span>
+      </div>
+      <p class="section-note">Roblox's already-loaded catalog pictures are reused first. These permissions are only needed for accessories without a matching page image.</p>
+      <ul class="permission-grid">
+        <li class="permission-row">
+          <span class="permission-label"><span class="permission-mark">API</span>Thumbnail service</span>
+          <span class="permission-value" id="api-permission">Checking</span>
+        </li>
+        <li class="permission-row">
+          <span class="permission-label"><span class="permission-mark">IMG</span>Roblox image CDN</span>
+          <span class="permission-value" id="cdn-permission">Checking</span>
+        </li>
+      </ul>
+      <button class="button button-secondary" id="retry-thumbnails" type="button" data-mode="grant">Grant thumbnail access</button>
+      <p id="thumbnail-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer class="toolbar">
+      <button class="button button-link" id="refresh-status" type="button" title="Refresh status">
+        <svg class="button-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 6a5 5 0 0 0-8.8-1L3 6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3.5V6h2.5M3 10a5 5 0 0 0 8.8 1L13 10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 12.5V10h-2.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh status
+      </button>
+      <button class="button button-link" id="open-report" type="button">
+        <svg class="button-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3v-11Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 2.8v3h3M5.3 8h5.4M5.3 10.5h5.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Diagnostic report
+      </button>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

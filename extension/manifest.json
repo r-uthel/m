@@ -1,0 +1,99 @@
+{
+  "manifest_version": 3,
+  "name": "malliebun's-accessories",
+  "version": "4.5.0",
+  "description": "A 10-item Roblox accessory queue with sliders for adjusting worn accessories.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://www.roblox.com/*",
+    "https://avatar.roblox.com/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.roblox.com/my/avatar*"
+      ],
+      "js": [
+        "page-bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.roblox.com/*"
+      ],
+      "js": [
+        "src/boot/page-protection.js",
+        "src/core/state.js",
+        "src/core/avatar-state.js",
+        "src/core/utils.js",
+        "src/core/card-type.js",
+        "src/network/refresh.js",
+        "src/patches/roblox-limit-bridge.js",
+        "src/network/avatar-patch-flow.js",
+        "src/react-control/worn-state.js",
+        "src/react-control/card-locator.js",
+        "src/react-control/dom-enforcer.js",
+        "src/react-control/index.js",
+        "src/input/click-track.js",
+        "src/ui/worn-badge.js",
+        "src/ui/fifo-panel.js",
+        "src/boot/init.js",
+        "src/bridge.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.roblox.com/my/avatar*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "malliebuns-accessories@local.tools",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "malliebun's-accessories",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "optional_host_permissions": [
+    "https://thumbnails.roblox.com/*",
+    "https://*.rbxcdn.com/*"
+  ]
+}
