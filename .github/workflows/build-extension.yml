@@ -5,6 +5,9 @@ on:
     branches:
       - main
       - fifo-native-ui
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -74,6 +77,7 @@ jobs:
           unzip -l dist/malliebun-accessories.xpi | grep -q 'manifest.json'
 
       - name: Keep expanded source and XPI in the repository
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
