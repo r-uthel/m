@@ -365,10 +365,10 @@ async function patch(outgoingIds, response, settleMs, mutateDuringFlight) {
   unknownXhr.open('PATCH', S.AVATAR_URL);
   unknownXhr.send(JSON.stringify({ updateTypes:["UpdateAssets"], avatarDefinition:{ updateAvatarModel:{ assets: bareDelta([7799]) } } }));
   await sleep(340);
-  check('unclassifiable new item is NOT sent to Roblox', global.__sentBodies.length === sendsBeforeUnknown,
+  check('unclassifiable new item is passed to Roblox unchanged instead of trapping the editor', global.__sentBodies.length === sendsBeforeUnknown + 1,
         'sent delta=' + (global.__sentBodies.length - sendsBeforeUnknown));
-  check('current string UpdateAssets mask reaches the asset-type safety check',
-        S.fifoNetworkStatus === 'blocked' || S.fifoNetworkStatus === 'reconciled', 'status=' + S.fifoNetworkStatus);
+  check('current string UpdateAssets mask reaches asset-type validation and native fallback',
+        S.fifoNetworkStatus === 'native-bypass', 'status=' + S.fifoNetworkStatus);
   check('unresolvable asset triggers a re-sync GET', global.__getCount > getBeforeUnknown,
         'gets=' + (global.__getCount - getBeforeUnknown));
 
