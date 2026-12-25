@@ -14,6 +14,7 @@ const checks = [
   ["slider bridge defers avatar changes while a save is busy", /if \(busy\) pendingAvatarRefresh = true/.test(page)],
   ["deferred avatar changes refresh after save completion", /const shouldRefreshAfterSave = pendingAvatarRefresh[\s\S]*if \(shouldRefreshAfterSave\) void refreshAvatar\(\{ force: true \}\)/.test(page)],
   ["accessory grid rebuilds on every authoritative refresh", /populateAccessoryGrid\(\);/.test(page)],
+  ["accessory-free outfits clear stale adjustment tiles", /if \(assets\.length === 0\) \{[\s\S]*selectedId = null;\s*populateAccessoryGrid\(\);/.test(page)],
   ["FIFO panel mounts outside Roblox body/app roots", /\(document\.documentElement \|\| document\.body\)\.appendChild\(_panel\)/.test(fifo)],
   ["FIFO scrolling contains overscroll and isolates stacking", /overscroll-behavior: contain;/.test(fifo) && /isolation: isolate;/.test(fifo)]
 ];
