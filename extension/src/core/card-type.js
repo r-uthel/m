@@ -4,16 +4,31 @@
   const S = window.__bun;
   if (!S) return;
 
+  const OUTFIT_SELECTOR = [
+    ".outfit-card",
+    "[class*=\"outfit-card\"]",
+    "[data-testid*=\"outfit\"]",
+    "[data-outfit-id]",
+    "[data-outfitid]",
+    "a[href*=\"/outfits/\"]",
+    "a[href*=\"/outfit/\"]",
+  ].join(",");
+
   const CARD_SELECTOR = [
     ".item-card",
     "[data-testid*=\"item-card\"]",
     "[data-asset-id][role=\"button\"]",
+    OUTFIT_SELECTOR,
   ].join(",");
 
   function isOutfitCard(cardEl) {
     if (!cardEl) return false;
-    return !!cardEl.matches?.(".outfit-card, [data-testid*=\"outfit-card\"]") ||
-      !!cardEl.querySelector?.(".outfit-card, [data-testid*=\"outfit-card\"]");
+    // Outfit tiles are not consistently rendered as item-card elements.
+    // Recognize both dedicated outfit tiles and an outfit marker nested in
+    // a generic card wrapper, without treating ordinary catalog links as outfits.
+    return !!cardEl.matches?.(OUTFIT_SELECTOR) ||
+      !!cardEl.closest?.(OUTFIT_SELECTOR) ||
+      !!cardEl.querySelector?.(OUTFIT_SELECTOR);
   }
 
   function findCardFromTarget(target) {
