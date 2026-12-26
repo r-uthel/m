@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'background.js'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
 const THUMBNAIL_HOSTS = ['https://thumbnails.roblox.com/*', 'https://*.rbxcdn.com/*'];
 for (const origin of THUMBNAIL_HOSTS) assert((manifest.optional_host_permissions || []).includes(origin), `manifest must allow runtime request for ${origin}`);
-assert.strictEqual(manifest.version, '4.5.0');
+assert.strictEqual(manifest.version, '4.5.1');
 
 function makeResponse(status, body, headers = {}) {
   const bytes = new Uint8Array([137,80,78,71,13,10,26,10]);

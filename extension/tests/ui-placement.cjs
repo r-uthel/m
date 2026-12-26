@@ -127,7 +127,7 @@ assert.match(source, /::-webkit-slider-thumb\{[^}]*border-radius:50%/);
 assert.match(source, /background:transparent;box-shadow:none/);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-assert.strictEqual(manifest.version, '4.5.0');
+assert.strictEqual(manifest.version, '4.5.1');
 assert(manifest.optional_host_permissions.includes('https://thumbnails.roblox.com/*'));
 assert(manifest.optional_host_permissions.includes('https://*.rbxcdn.com/*'));
 assert(!manifest.host_permissions.includes('https://thumbnails.roblox.com/*'));
