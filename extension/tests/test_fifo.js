@@ -357,6 +357,27 @@ async function patch(outgoingIds, response, settleMs, mutateDuringFlight) {
         AS.getServerAssets().every(a => a.assetType?.id != null),
         'untyped=' + AS.getServerAssets().filter(a => a.assetType?.id == null).length);
 
+  console.log('\nD2. stale Roblox client-only IDs cannot displace confirmed worn accessories');
+  {
+    reset([...Array.from({length: 10}, (_, i) => typed(i + 1, HAT, 'H' + (i + 1)))]);
+    // Asset 99 is known locally but is absent from the confirmed server avatar
+    // and has no equip action. Roblox still includes it in its stale delta.
+    AS.setKnownAsset('99', typed(99, HAT, 'Stale old hat'));
+    AS.getTimestamps().delete('99');
+    AS.recordEquip('100', HAT, 'Newly clicked hat');
+    const r = await patch(bareDelta([1,2,3,4,5,6,7,8,9,10,99,100]),
+      { success:true, validation:{} }, 12);
+    const sentIds = idsOf(JSON.parse(r.body || '{}').avatarDefinition?.updateAvatarModel?.assets || []);
+    check('a stale client-only accessory is not re-added without a click action',
+      !sentIds.includes('99'), 'wire=' + sentIds);
+    check('the clicked accessory is retained and only the oldest confirmed item is evicted',
+      sentIds.includes('100') && !sentIds.includes('1') &&
+      ['2','3','4','5','6','7','8','9','10'].every(id => sentIds.includes(id)),
+      'wire=' + sentIds);
+    check('stale client data cannot consume a FIFO slot', sentIds.length === 10,
+      'wire count=' + sentIds.length);
+  }
+
   console.log('\nE. genuinely unknown type fails closed and triggers an authoritative refresh');
   const getBeforeUnknown = global.__getCount;
   const sendsBeforeUnknown = global.__sentBodies.length;

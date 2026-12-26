@@ -158,11 +158,16 @@
 
     const currentServerIds = new Set((AS.getServerAssets() || []).map(_aid).filter(Boolean));
 
-    // Ordinary PATCHes retain the server/client delta timestamp behavior.
+    // Only an explicit, click-tracked equip may introduce an ID that is absent
+    // from the confirmed server avatar. Roblox can send stale/partial client
+    // snapshots containing assets that were already removed server-side;
+    // treating those IDs as new equips resurrects them and makes FIFO evict
+    // genuinely worn items to stay at ten. recordEquip() stamps click order.
     let newAssetIndex = 0;
     for (const asset of outgoing || []) {
       const id = _aid(asset);
-      if (id && !currentServerIds.has(id) && !AS.getTimestamps().has(id)) {
+      if (id && !currentServerIds.has(id) && actions.get(id)?.action === "equip" &&
+          !AS.getTimestamps().has(id)) {
         AS.setTimestamp(id, Date.now() + newAssetIndex++);
       }
     }
@@ -208,11 +213,14 @@
       if (_freshUnequip(action)) finalById.delete(id);
     }
 
-    let idx = 0;
     for (const [id, asset] of outgoingById) {
       if (replacedClassicIds.has(id)) continue;
       if (evicted.has(id)) continue;
       if (_freshUnequip(actions.get(id))) continue;
+      if (!finalById.has(id) && actions.get(id)?.action !== "equip") {
+        S.log("[avatar-flow] Ignored stale client-only asset " + id + "; no explicit equip action exists.");
+        continue;
+      }
       if (!finalById.has(id) && _rejectedAssetIds.has(id)) {
         const rejectedAtVersion = _rejectedAssetIds.get(id);
         const action = actions.get(id);
@@ -223,10 +231,10 @@
           continue;
         }
       }
-      if (!finalById.has(id) && actions.get(id)?.action === "equip") {
-        AS.setTimestamp(id, Date.now() + idx);
-        idx++;
-      }
+      // recordEquip() already stamped deliberate equips at click time. Never
+      // overwrite that order with the order of IDs in Roblox's PATCH delta: the
+      // client may serialize the same rapid click burst in a different order.
+      // The earlier pass above only seeds timestamps for genuinely unknown IDs.
       const merged = _preserveMeta(finalById.get(id), asset);
       if (merged.assetType?.id == null) {
         S.warn("[avatar-flow] Asset " + id + " has no resolved assetType; preserving the item but Roblox may reject the equip.");
